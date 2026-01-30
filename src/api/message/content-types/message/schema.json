@@ -1,0 +1,51 @@
+{
+  "kind": "collectionType",
+  "collectionName": "messages",
+  "info": {
+    "singularName": "message",
+    "pluralName": "messages",
+    "displayName": "message"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "prenom": {
+      "type": "string",
+      "required": true
+    },
+    "telephone": {
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "type": "string",
+      "required": true
+    },
+    "date_depart": {
+      "type": "date",
+      "required": true
+    },
+    "lieu_arrivee": {
+      "type": "string",
+      "required": true
+    },
+    "numero_train_vol": {
+      "type": "string",
+      "required": true
+    },
+    "nombre_passagers": {
+      "type": "integer",
+      "required": true
+    },
+    "modele_vehicule": {
+      "type": "string",
+      "required": true
+    },
+    "details": {
+      "type": "text",
+      "required": true
+    }
+  }
+}
