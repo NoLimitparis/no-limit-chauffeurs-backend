@@ -1,12 +1,12 @@
 module.exports = {
-  async afterCreate(event) {
-    const { result } = event;
+  async afterCreate({event}) {
+
+    const {result} = event;
 
     try {
       await strapi.plugin('email').service('email').send({
         to: 'contact@tondomaine.com',
-        replyTo: result.email,
-        subject: '📩 Nouveau message – Formulaire de contact',
+        subject: '📩 Nouveau message – No Limit Chauffeur',
         html: `
           <h2>Nouveau message reçu</h2>
           <p><strong>Prénom :</strong> ${result.prenom}</p>
