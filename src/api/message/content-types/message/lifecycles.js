@@ -1,5 +1,5 @@
 module.exports = {
-  async afterCreate({event}) {
+  async afterCreate(event) {
 
     const {result} = event;
 
