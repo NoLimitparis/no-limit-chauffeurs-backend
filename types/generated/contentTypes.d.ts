@@ -639,7 +639,7 @@ export interface ApiMessageMessage extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     date_depart: Schema.Attribute.Date & Schema.Attribute.Required;
-    details: Schema.Attribute.Text & Schema.Attribute.Required;
+    details: Schema.Attribute.Text;
     email: Schema.Attribute.String & Schema.Attribute.Required;
     lieu_arrivee: Schema.Attribute.String & Schema.Attribute.Required;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
@@ -650,7 +650,7 @@ export interface ApiMessageMessage extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     modele_vehicule: Schema.Attribute.String & Schema.Attribute.Required;
     nombre_passagers: Schema.Attribute.Integer & Schema.Attribute.Required;
-    numero_train_vol: Schema.Attribute.String & Schema.Attribute.Required;
+    numero_train_vol: Schema.Attribute.String;
     prenom: Schema.Attribute.String & Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
     telephone: Schema.Attribute.String & Schema.Attribute.Required;

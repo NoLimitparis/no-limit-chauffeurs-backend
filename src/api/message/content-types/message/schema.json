@@ -33,7 +33,7 @@
     },
     "numero_train_vol": {
       "type": "string",
-      "required": true
+      "required": false
     },
     "nombre_passagers": {
       "type": "integer",
@@ -45,7 +45,7 @@
     },
     "details": {
       "type": "text",
-      "required": true
+      "required": false
     }
   }
 }
