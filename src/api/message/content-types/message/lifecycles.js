@@ -6,7 +6,7 @@ module.exports = {
     setImmediate(async () => {
       try {
         await strapi.plugin('email').service('email').send({
-          to: 'contact@tondomaine.com',
+          to: 'contact@nls.cab',
           subject: '📩 Nouveau message – No Limit Chauffeur',
           html: `
             <h2>Nouveau message reçu</h2>
