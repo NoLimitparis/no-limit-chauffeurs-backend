@@ -1,7 +1,7 @@
 module.exports = {
   async afterCreate({event}) {
 
-    const {result} = await event;
+    const {result} = event;
 
     try {
       await strapi.plugin('email').service('email').send({
