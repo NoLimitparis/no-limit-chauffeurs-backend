@@ -2,7 +2,7 @@ module.exports = () => ({
 
     email: {
     config: {
-      provider: '@strapi/provider-email-nodemailer',
+      provider: 'nodemailer',
       providerOptions: {
         host: 'ssl0.ovh.net',
         port: 465,
