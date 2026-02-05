@@ -1,7 +1,7 @@
 module.exports = ({ env }) => ({
   email: {
     config: {
-      provider: "@strapi/provider-email-nodemailer", // Provider explicite
+      provider: "nodemailer",
       providerOptions: {
         host: env("SMTP_HOST", "ssl0.ovh.net"),
         port: env.int("SMTP_PORT", 587),
@@ -17,6 +17,14 @@ module.exports = ({ env }) => ({
       settings: {
         defaultFrom: env("SMTP_USER"),
         defaultReplyTo: env("SMTP_USER"),
+      },
+    },
+  },
+  // IMPORTANT : Désactive explicitement le cloud mailer de Strapi
+  "users-permissions": {
+    config: {
+      email: {
+        provider: "nodemailer",
       },
     },
   },
