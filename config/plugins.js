@@ -4,7 +4,7 @@ module.exports = ({ env }) => ({
       provider: "nodemailer",
       providerOptions: {
         host: env("SMTP_HOST"),
-        port: 465,
+        port: env.int("SMTP_PORT", 465),
         secure: true,
         auth: {
           user: env("SMTP_USER"),
