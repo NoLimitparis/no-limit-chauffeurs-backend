@@ -3,15 +3,15 @@ module.exports = ({ env }) => ({
     config: {
       provider: "nodemailer",
       providerOptions: {
-        host: env("SMTP_HOST", "ssl0.ovh.net"), // Serveur OVH par défaut
-        port: env.int("SMTP_PORT", 465),
-        secure: true,
+        host: "ssl0.ovh.net",
+        port: 587,
+        secure: false, // false pour le port 587
         auth: {
-          user: env("SMTP_USER"), // Votre email complet : contact@nls.cab
+          user: env("SMTP_USER"),
           pass: env("SMTP_PASS"),
         },
         tls: {
-          rejectUnauthorized: false, // Important pour OVH
+          rejectUnauthorized: false,
         },
         logger: true,
         debug: true,

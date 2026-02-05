@@ -3,11 +3,14 @@ module.exports = {
     const { result } = event;
 
     try {
-      await strapi
+      console.log("📧 Tentative d'envoi email...");
+
+      const emailResult = await strapi
         .plugin("email")
         .service("email")
         .send({
           to: "contact@nls.cab",
+          from: process.env.SMTP_USER, // Explicite
           subject: "📩 Nouveau message – No Limit Chauffeur",
           html: `
             <h2>Nouveau message reçu</h2>
@@ -22,13 +25,19 @@ module.exports = {
             <p><strong>Véhicule :</strong> ${result.modele_vehicule}</p>
             <hr />
             <p><strong>Détails :</strong></p>
-            <p>${result.details ?? "Pas de détails mentionnés par le client"}</p>
+            <p>${result.details ?? "Pas de détails"}</p>
           `,
         });
+
+      console.log("✅ Email envoyé avec succès:", emailResult);
     } catch (error) {
-      strapi.log.error("EMAIL ERROR MESSAGE:", error.message);
-      strapi.log.error("EMAIL ERROR STACK:", error.stack);
-      strapi.log.error("EMAIL ERROR RAW:", error);
+      console.error("❌ Erreur complète:", {
+        message: error.message,
+        code: error.code,
+        command: error.command,
+        response: error.response,
+        responseCode: error.responseCode,
+      });
     }
   },
 };
