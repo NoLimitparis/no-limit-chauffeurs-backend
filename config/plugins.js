@@ -1,11 +1,11 @@
 module.exports = ({ env }) => ({
   email: {
     config: {
-      provider: "nodemailer",
+      provider: "@strapi/provider-email-nodemailer", // Provider explicite
       providerOptions: {
-        host: "ssl0.ovh.net",
-        port: 587,
-        secure: false, // false pour le port 587
+        host: env("SMTP_HOST", "ssl0.ovh.net"),
+        port: env.int("SMTP_PORT", 587),
+        secure: false,
         auth: {
           user: env("SMTP_USER"),
           pass: env("SMTP_PASS"),
@@ -13,8 +13,6 @@ module.exports = ({ env }) => ({
         tls: {
           rejectUnauthorized: false,
         },
-        logger: true,
-        debug: true,
       },
       settings: {
         defaultFrom: env("SMTP_USER"),
