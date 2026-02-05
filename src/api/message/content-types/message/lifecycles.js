@@ -19,8 +19,6 @@ module.exports = {
     });
 
     try {
-      console.log("📧 Tentative d'envoi email...");
-
       const info = await transporter.sendMail({
         from: process.env.SMTP_USER,
         to: "contact@nls.cab",
@@ -41,8 +39,6 @@ module.exports = {
           <p>${result.details ?? "Pas de détails"}</p>
         `,
       });
-
-      console.log("✅ Email envoyé avec succès:", info.messageId);
     } catch (error) {
       console.error("❌ Erreur envoi email:", error.message);
       console.error("Détails:", error);
