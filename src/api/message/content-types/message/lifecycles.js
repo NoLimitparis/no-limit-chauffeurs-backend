@@ -26,7 +26,9 @@ module.exports = {
           `,
         });
     } catch (error) {
-      strapi.log.error("Erreur email (afterCreate async)", error);
+      strapi.log.error("EMAIL ERROR MESSAGE:", error.message);
+      strapi.log.error("EMAIL ERROR STACK:", error.stack);
+      strapi.log.error("EMAIL ERROR RAW:", error);
     }
   },
 };

@@ -10,6 +10,8 @@ module.exports = ({ env }) => ({
           user: env("SMTP_USER"),
           pass: env("SMTP_PASS"),
         },
+        logger: true,
+        debug: true,
       },
       settings: {
         defaultFrom: env("SMTP_USER"),
