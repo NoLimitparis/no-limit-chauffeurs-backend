@@ -1,22 +1,20 @@
-module.exports = () => ({
-
-    email: {
+module.exports = ({ env }) => ({
+  email: {
     config: {
-      provider: 'nodemailer',
+      provider: "nodemailer",
       providerOptions: {
-        host: 'ssl0.ovh.net',
+        host: env("SMTP_HOST"),
         port: 465,
         secure: true,
         auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
+          user: env("SMTP_USER"),
+          pass: env("SMTP_PASS"),
         },
       },
       settings: {
-        defaultFrom: 'contact@nls.cab',
-        defaultReplyTo: 'contact@nls.cab',
+        defaultFrom: env("SMTP_USER"),
+        defaultReplyTo: env("SMTP_USER"),
       },
     },
   },
-
 });
