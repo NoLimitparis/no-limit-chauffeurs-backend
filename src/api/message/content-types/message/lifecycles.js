@@ -2,16 +2,14 @@ module.exports = {
   async afterCreate(event) {
     const { result } = event;
 
-    // ⛔️ ne jamais await directement dans la transaction
-    setImmediate(async () => {
-      try {
-        await strapi
-          .plugin("email")
-          .service("email")
-          .send({
-            to: "contact@nls.cab",
-            subject: "📩 Nouveau message – No Limit Chauffeur",
-            html: `
+    try {
+      await strapi
+        .plugin("email")
+        .service("email")
+        .send({
+          to: "contact@nls.cab",
+          subject: "📩 Nouveau message – No Limit Chauffeur",
+          html: `
             <h2>Nouveau message reçu</h2>
             <p><strong>Prénom :</strong> ${result.prenom}</p>
             <p><strong>Email :</strong> ${result.email}</p>
@@ -26,10 +24,9 @@ module.exports = {
             <p><strong>Détails :</strong></p>
             <p>${result.details ?? "Pas de détails mentionnés par le client"}</p>
           `,
-          });
-      } catch (error) {
-        strapi.log.error("Erreur email (afterCreate async)", error);
-      }
-    });
+        });
+    } catch (error) {
+      strapi.log.error("Erreur email (afterCreate async)", error);
+    }
   },
 };
