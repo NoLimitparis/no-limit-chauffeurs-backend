@@ -24,7 +24,7 @@ module.exports = {
       const info = await transporter.sendMail({
         from: process.env.SMTP_USER,
         to: "contact@nls.cab",
-        subject: "📩 Nouveau message – No Limit Chauffeur",
+        subject: "📩 Nouveau message - Site No Limit Chauffeur",
         html: `
           <h2>Nouveau message reçu</h2>
           <p><strong>Prénom :</strong> ${result.prenom}</p>
