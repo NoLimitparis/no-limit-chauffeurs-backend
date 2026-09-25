@@ -15,10 +15,10 @@
     "upgrade:dry": "npx @strapi/upgrade latest --dry"
   },
   "dependencies": {
-    "@strapi/plugin-cloud": "5.31.2",
-    "@strapi/plugin-users-permissions": "5.31.2",
-    "@strapi/provider-email-nodemailer": "^5.35.0",
-    "@strapi/strapi": "5.31.2",
+    "@strapi/plugin-cloud": "5.55.1",
+    "@strapi/plugin-users-permissions": "5.55.1",
+    "@strapi/provider-email-nodemailer": "5.55.1",
+    "@strapi/strapi": "5.55.1",
     "better-sqlite3": "12.4.1",
     "nodemailer": "^8.0.0",
     "react": "^18.0.0",
@@ -33,5 +33,6 @@
   "strapi": {
     "uuid": "fa668372-21ec-4af0-8cc8-a043e39b8412",
     "installId": "24b9880702bbaf0f8dcdacdd543029d130c80f8a0cf079ac0c8e89f16df3e1fb"
-  }
+  },
+  "devDependencies": {}
 }
