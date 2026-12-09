@@ -3,7 +3,7 @@
 const nodemailer = require('nodemailer');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
-const { pdf, version } = require('../../../../legal/cgv');
+const { pdf, originalPdf, version } = require('../../../../legal/cgv');
 
 const uid = 'api::message.message';
 const logoCid = 'no-limit-booking-logo@nls.cab';
@@ -98,7 +98,7 @@ module.exports = {
     if (result.cgvAccepted !== true || result.cgvVersion !== version.version ||
         result.cgvSha256 !== version.sha256 || !result.cgvAcceptedAt || !result.email) return;
 
-    const customerText = `Dear ${result.prenom},\n\nThank you for your request. We have received the following information:\n\n${summary}\n\nAttached are the General Terms and Conditions of Sale you accepted (V3, revised edition, effective 9 December 2026, English translation). This acknowledgement is not a confirmed booking: your booking becomes binding upon our written confirmation and receipt of the required payment. Our team will contact you shortly.\n\nNo Limit Chauffeur\ncontact@nls.cab\n+33 6 68 36 54 18`;
+    const customerText = `Dear ${result.prenom},\n\nThank you for your request. We have received the following information:\n\n${summary}\n\nAttached are the General Terms and Conditions of Sale you accepted (V3, final edition, effective 9 December 2026, including both annexes; original French document and English translation). This acknowledgement is not a confirmed booking: your booking becomes binding upon our written confirmation and receipt of the required payment. Our team will contact you shortly.\n\nNo Limit Chauffeur\ncontact@nls.cab\n+33 6 68 36 54 18`;
     let status = 'failed';
     let sentAt = null;
     try {
@@ -111,6 +111,7 @@ module.exports = {
         html: customerHtml(customerText),
         attachments: [
           { filename: version.filename, content: pdf, contentType: 'application/pdf' },
+          { filename: version.originalFilename, content: originalPdf, contentType: 'application/pdf' },
           { filename: 'no-limit-booking-logo.png', content: logo, contentType: 'image/png', cid: logoCid, contentDisposition: 'inline' },
         ],
       });

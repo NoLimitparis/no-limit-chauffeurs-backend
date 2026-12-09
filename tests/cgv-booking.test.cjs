@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { acceptanceProof, pdf, version } = require('../src/legal/cgv');
+const { acceptanceProof, pdf, originalPdf, version } = require('../src/legal/cgv');
 const { createHash } = require('node:crypto');
 
 const accepted = { cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256 };
@@ -16,12 +16,16 @@ test('proof uses server time and IP, not user-provided evidence', () => {
   const proof = acceptanceProof({ ...accepted, cgvIp: 'fake', cgvAcceptedAt: 'fake', cgvLanguage: 'fr' }, '2001:db8::1', now);
   assert.deepEqual(proof, { ...accepted, cgvAcceptedAt: now.toISOString(), cgvIp: '2001:db8::1', cgvLanguage: 'en' });
   assert.equal(createHash('sha256').update(pdf).digest('hex'), version.sha256);
+  assert.equal(createHash('sha256').update(originalPdf).digest('hex'), version.originalSha256);
 });
 
 test('previous revision is archived and cannot be accepted as the current PDF', () => {
-  const prior = require('../src/legal/archive/V3-2026-12-09/cgv-version.json');
-  const oldPdf = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/legal/archive/V3-2026-12-09', prior.filename));
-  assert.equal(createHash('sha256').update(oldPdf).digest('hex'), prior.sha256);
-  assert.notEqual(prior.sha256, version.sha256);
-  assert.equal(acceptanceProof({ cgvAccepted: true, cgvVersion: prior.version, cgvSha256: prior.sha256 }, '203.0.113.1'), null);
+  for (const id of ['V3-2026-12-09', 'V3-2026-12-09-r1']) {
+    const dir = require('node:path').join(__dirname, '../src/legal/archive', id);
+    const prior = require(dir + '/cgv-version.json');
+    const oldPdf = require('node:fs').readFileSync(require('node:path').join(dir, prior.filename));
+    assert.equal(createHash('sha256').update(oldPdf).digest('hex'), prior.sha256);
+    assert.notEqual(prior.sha256, version.sha256);
+    assert.equal(acceptanceProof({ cgvAccepted: true, cgvVersion: prior.version, cgvSha256: prior.sha256 }, '203.0.113.1'), null);
+  }
 });
