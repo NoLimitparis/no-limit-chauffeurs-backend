@@ -16,6 +16,7 @@ Object.assign(process.env, {
 });
 const messages = [];
 const nodemailer = require('nodemailer');
+const createTransport = nodemailer.createTransport.bind(nodemailer);
 nodemailer.createTransport = () => ({ sendMail: async (message) => { messages.push(message); if (message.to.address === 'failed@example.invalid') throw Object.assign(new Error('Mock failure'), { code: 'ETEST' }); return { messageId: 'test-mail' }; } });
 const { version } = require('../src/legal/cgv');
 const { createStrapi } = require('@strapi/strapi');
@@ -29,7 +30,7 @@ const { createStrapi } = require('@strapi/strapi');
     const payload = {
       prenom: 'Test Customer', telephone: '+33123456789', email: 'customer@example.invalid',
       date_depart: '2027-01-02', lieu_arrivee: 'Paris', numero_train_vol: 'TEST',
-      nombre_passagers: 2, modele_vehicule: 'Saloon', details: 'Test only',
+      nombre_passagers: 2, modele_vehicule: 'Saloon', details: 'Test only <script> & "quote"',
     };
     const send = async (data) => fetch('http://127.0.0.1:13391/api/messages', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '198.51.100.1, 203.0.113.123' },
@@ -63,6 +64,19 @@ const { createStrapi } = require('@strapi/strapi');
     assert.equal(messages[0].to, 'contact@nls.cab');
     assert.equal(messages[1].to.address, payload.email);
     assert.match(messages[1].text, /not a confirmed booking/);
+    assert.ok(!messages[0].html, 'staff notification is unchanged');
+    assert.match(messages[1].html, /src="cid:no-limit-booking-logo@nls.cab"/);
+    assert.match(messages[1].html, /Test only &lt;script&gt; &amp; &quot;quote&quot;/);
+    assert.ok(!messages[1].html.includes('<script>'));
+    const logo = messages[1].attachments[1];
+    assert.equal(logo.cid, 'no-limit-booking-logo@nls.cab');
+    assert.equal(logo.contentType, 'image/png');
+    assert.equal(logo.contentDisposition, 'inline');
+    assert.equal(logo.content.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    const mime = (await createTransport({ streamTransport: true, buffer: true }).sendMail(messages[1])).message.toString();
+    assert.match(mime, /Content-ID: <no-limit-booking-logo@nls.cab>/i);
+    assert.match(mime, /Content-Type: multipart\/related/i);
+    assert.match(mime, /Content-Type: application\/pdf/i);
     assert.equal(createHash('sha256').update(messages[1].attachments[0].content).digest('hex'), version.sha256);
     r = await send({ ...payload, email: 'not-an-email', cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256 });
     assert.equal(r.status, 400, await r.text());
