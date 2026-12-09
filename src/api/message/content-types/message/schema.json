@@ -20,7 +20,7 @@
       "required": true
     },
     "email": {
-      "type": "string",
+      "type": "email",
       "required": true
     },
     "date_depart": {
@@ -46,6 +46,38 @@
     "details": {
       "type": "text",
       "required": false
+    },
+    "cgvAccepted": {
+      "type": "boolean",
+      "private": true
+    },
+    "cgvAcceptedAt": {
+      "type": "datetime",
+      "private": true
+    },
+    "cgvVersion": {
+      "type": "string",
+      "private": true
+    },
+    "cgvLanguage": {
+      "type": "string",
+      "private": true
+    },
+    "cgvSha256": {
+      "type": "string",
+      "private": true
+    },
+    "cgvIp": {
+      "type": "string",
+      "private": true
+    },
+    "confirmationEmailStatus": {
+      "type": "string",
+      "private": true
+    },
+    "confirmationEmailSentAt": {
+      "type": "datetime",
+      "private": true
     }
   }
 }
