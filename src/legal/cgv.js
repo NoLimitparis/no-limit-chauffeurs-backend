@@ -11,6 +11,11 @@ if (createHash('sha256').update(pdf).digest('hex') !== version.sha256) {
   throw new Error('CGV PDF does not match the configured version');
 }
 
+const originalPdf = readFileSync(join(__dirname, version.originalFilename));
+if (createHash('sha256').update(originalPdf).digest('hex') !== version.originalSha256) {
+  throw new Error('Original French CGV PDF does not match the configured version');
+}
+
 function acceptanceProof(input, ip, now = new Date()) {
   if (input?.cgvAccepted !== true ||
       input.cgvVersion !== version.version ||
@@ -28,4 +33,4 @@ function acceptanceProof(input, ip, now = new Date()) {
   };
 }
 
-module.exports = { acceptanceProof, pdf, version };
+module.exports = { acceptanceProof, pdf, originalPdf, version };

@@ -1,7 +1,9 @@
 {
-  "version": "V3-2026-12-09-r1",
+  "version": "V3-2026-12-09-r2",
   "effectiveDate": "2026-12-09",
   "language": "en",
   "filename": "no-limit-chauffeur-cgv-v3-en.pdf",
-  "sha256": "b84ef36032b039ff6041d4dd9a24aa1137ab43456a507b9633e108b4c6538e87"
+  "sha256": "13a79dc265cbfaa7a430118dccb3dc685f22ac5a17599faf87c7ff1227bdcc40",
+  "originalFilename": "no-limit-chauffeur-cgv-v3-fr.pdf",
+  "originalSha256": "2bdc1c3c4c690e5cb9c9c9537bd218d5f3029c7c2b5492bc405b13426efb7787"
 }
