@@ -98,7 +98,7 @@ module.exports = {
     if (result.cgvAccepted !== true || result.cgvVersion !== version.version ||
         result.cgvSha256 !== version.sha256 || !result.cgvAcceptedAt || !result.email) return;
 
-    const customerText = `Dear ${result.prenom},\n\nThank you for your request. We have received the following information:\n\n${summary}\n\nAttached are the General Terms and Conditions of Sale you accepted (V3, effective 9 December 2026, English translation). This acknowledgement is not a confirmed booking: your booking becomes binding upon our written confirmation and receipt of the required payment. Our team will contact you shortly.\n\nNo Limit Chauffeur\ncontact@nls.cab\n+33 6 68 36 54 18`;
+    const customerText = `Dear ${result.prenom},\n\nThank you for your request. We have received the following information:\n\n${summary}\n\nAttached are the General Terms and Conditions of Sale you accepted (V3, revised edition, effective 9 December 2026, English translation). This acknowledgement is not a confirmed booking: your booking becomes binding upon our written confirmation and receipt of the required payment. Our team will contact you shortly.\n\nNo Limit Chauffeur\ncontact@nls.cab\n+33 6 68 36 54 18`;
     let status = 'failed';
     let sentAt = null;
     try {
