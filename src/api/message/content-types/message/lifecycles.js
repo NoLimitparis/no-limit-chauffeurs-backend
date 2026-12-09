@@ -1,9 +1,50 @@
 'use strict';
 
 const nodemailer = require('nodemailer');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
 const { pdf, version } = require('../../../../legal/cgv');
 
 const uid = 'api::message.message';
+const logoCid = 'no-limit-booking-logo@nls.cab';
+// Raster copy of the exact frontend navbar logo (white/gold on a dark background).
+// PNG + CID avoids relying on external image URLs or SVG support in mail clients.
+const logo = readFileSync(join(__dirname, '../../assets/no-limit-booking-logo.png'));
+
+function escapeHtml(text) {
+  return text.replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char]);
+}
+
+function customerHtml(text) {
+  const paragraphs = escapeHtml(text).split('\n\n')
+    .map((paragraph) => '<p style="margin:0 0 16px;">' + paragraph.replace(/\n/g, '<br>') + '</p>')
+    .join('');
+  return `<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#f4f4f4;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f4;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;background:#ffffff;">
+          <tr>
+            <td align="center" bgcolor="#171717" style="padding:24px;background:#171717;">
+              <img src="cid:${logoCid}" alt="No Limit Chauffeur &amp; Conciergerie Service" width="180" style="display:block;width:180px;max-width:100%;height:auto;border:0;">
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 24px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222222;background:#ffffff;">
+              ${paragraphs}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
 
 function details(result) {
   return [
@@ -56,6 +97,7 @@ module.exports = {
     if (result.cgvAccepted !== true || result.cgvVersion !== version.version ||
         result.cgvSha256 !== version.sha256 || !result.cgvAcceptedAt || !result.email) return;
 
+    const customerText = `Dear ${result.prenom},\n\nThank you for your request. We have received the following information:\n\n${summary}\n\nAttached are the General Terms and Conditions of Sale you accepted (V3, effective 9 December 2026, English translation). This acknowledgement is not a confirmed booking: your booking becomes binding upon our written confirmation and receipt of the required payment. Our team will contact you shortly.\n\nNo Limit Chauffeur\ncontact@nls.cab\n+33 6 68 36 54 18`;
     let status = 'failed';
     let sentAt = null;
     try {
@@ -64,8 +106,12 @@ module.exports = {
         to: { address: result.email, name: result.prenom },
         replyTo: 'contact@nls.cab',
         subject: 'Your booking request - No Limit Chauffeur',
-        text: `Dear ${result.prenom},\n\nThank you for your request. We have received the following information:\n\n${summary}\n\nAttached are the General Terms and Conditions of Sale you accepted (V3, effective 9 December 2026, English translation). This acknowledgement is not a confirmed booking: your booking becomes binding upon our written confirmation and receipt of the required payment. Our team will contact you shortly.\n\nNo Limit Chauffeur\ncontact@nls.cab\n+33 6 68 36 54 18`,
-        attachments: [{ filename: version.filename, content: pdf, contentType: 'application/pdf' }],
+        text: customerText,
+        html: customerHtml(customerText),
+        attachments: [
+          { filename: version.filename, content: pdf, contentType: 'application/pdf' },
+          { filename: 'no-limit-booking-logo.png', content: logo, contentType: 'image/png', cid: logoCid, contentDisposition: 'inline' },
+        ],
       });
       status = 'sent';
       sentAt = new Date().toISOString();
