@@ -662,6 +662,14 @@ export interface ApiMessageMessage extends Struct.CollectionTypeSchema {
     prenom: Schema.Attribute.String & Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
     telephone: Schema.Attribute.String & Schema.Attribute.Required;
+    type_service: Schema.Attribute.Enumeration<
+      [
+        'Airport transfer',
+        'Hourly chauffeur service',
+        'Private chauffeur',
+        'Wedding chauffeur',
+      ]
+    >;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

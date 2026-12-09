@@ -6,7 +6,7 @@ const { acceptanceProof } = require('../../../legal/cgv');
 const uid = 'api::message.message';
 const fields = [
   'prenom', 'telephone', 'email', 'date_depart', 'lieu_arrivee',
-  'numero_train_vol', 'nombre_passagers', 'modele_vehicule', 'details',
+  'numero_train_vol', 'nombre_passagers', 'type_service', 'modele_vehicule', 'details',
 ];
 
 module.exports = createCoreController(uid, ({ strapi }) => ({
@@ -25,6 +25,13 @@ module.exports = createCoreController(uid, ({ strapi }) => ({
       return ctx.badRequest('Unable to verify the client network address');
     }
     if (!proof) return ctx.badRequest('Acceptance of the current terms of sale is required');
+
+    // Keep requests from older clients compatible during the rollout, while
+    // rejecting any supplied value outside the four supported services.
+    if (Object.hasOwn(input, 'type_service') &&
+        !strapi.contentType(uid).attributes.type_service.enum.includes(input.type_service)) {
+      return ctx.badRequest('Invalid booking service');
+    }
 
     // Never pass client-supplied evidence fields (or arbitrary model fields) to Strapi.
     const booking = Object.fromEntries(fields.filter((key) => Object.hasOwn(input, key))

@@ -39,6 +39,16 @@
       "type": "integer",
       "required": true
     },
+    "type_service": {
+      "type": "enumeration",
+      "enum": [
+        "Airport transfer",
+        "Hourly chauffeur service",
+        "Private chauffeur",
+        "Wedding chauffeur"
+      ],
+      "required": false
+    },
     "modele_vehicule": {
       "type": "string",
       "required": true

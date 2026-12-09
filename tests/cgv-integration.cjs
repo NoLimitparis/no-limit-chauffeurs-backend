@@ -30,7 +30,7 @@ const { createStrapi } = require('@strapi/strapi');
     const payload = {
       prenom: 'Test Customer', telephone: '+33123456789', email: 'customer@example.invalid',
       date_depart: '2027-01-02', lieu_arrivee: 'Paris', numero_train_vol: 'TEST',
-      nombre_passagers: 2, modele_vehicule: 'Saloon', details: 'Test only <script> & "quote"',
+      nombre_passagers: 2, type_service: 'Airport transfer', modele_vehicule: 'Saloon', details: 'Test only <script> & "quote"',
     };
     const send = async (data) => fetch('http://127.0.0.1:13391/api/messages', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '198.51.100.1, 203.0.113.123' },
@@ -41,6 +41,11 @@ const { createStrapi } = require('@strapi/strapi');
     r = await send({ ...payload, cgvAccepted: true, cgvVersion: 'V2', cgvSha256: version.sha256 });
     assert.equal(r.status, 400, await r.text());
     assert.equal(messages.length, 0);
+    for (const invalidService of ['Limousine service', '', null, ['Airport transfer']]) {
+      r = await send({ ...payload, type_service: invalidService, cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256 });
+      assert.equal(r.status, 400, await r.text());
+    }
+    assert.equal(messages.length, 0);
     r = await send({ ...payload, cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256, cgvIp: '203.0.113.222', cgvAcceptedAt: '2020-01-01T00:00:00Z' });
     const data = await r.json();
     assert.equal(r.status, 201, JSON.stringify(data));
@@ -48,6 +53,7 @@ const { createStrapi } = require('@strapi/strapi');
     const rows = await app.db.query('api::message.message').findMany({ where: { documentId: data.data.documentId } });
     assert.equal(rows.length, 2);
     for (const row of rows) {
+      assert.equal(row.type_service, payload.type_service);
       assert.equal(row.cgvAccepted, true);
       assert.equal(row.cgvVersion, version.version);
       assert.equal(row.cgvSha256, version.sha256);
@@ -63,6 +69,9 @@ const { createStrapi } = require('@strapi/strapi');
     assert.equal(messages.length, 2, 'republishing must not send duplicate emails');
     assert.equal(messages[0].to, 'contact@nls.cab');
     assert.equal(messages[1].to.address, payload.email);
+    assert.match(messages[0].text, /Service: Airport transfer/);
+    assert.match(messages[1].text, /Service: Airport transfer/);
+    assert.match(messages[1].html, /Service: Airport transfer/);
     assert.match(messages[1].text, /not a confirmed booking/);
     assert.ok(!messages[0].html, 'staff notification is unchanged');
     assert.match(messages[1].html, /src="cid:no-limit-booking-logo@nls.cab"/);
@@ -88,9 +97,23 @@ const { createStrapi } = require('@strapi/strapi');
     assert.equal(failedRows.length, 2);
     assert.ok(failedRows.every(row => row.confirmationEmailStatus === 'failed' && !row.confirmationEmailSentAt));
     assert.equal(messages.length, 4);
+    // A previous frontend version can still submit bookings while deploying.
+    const { type_service: service, ...legacyPayload } = payload;
+    r = await send({ ...legacyPayload, cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256 });
+    assert.equal(r.status, 201, await r.text());
+    assert.match(messages[5].text, /Service: Not specified/);
+    for (const value of ['Hourly chauffeur service', 'Private chauffeur', 'Wedding chauffeur']) {
+      r = await send({ ...payload, type_service: value, cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256 });
+      const saved = await r.json();
+      assert.equal(r.status, 201, JSON.stringify(saved));
+      const savedRows = await app.db.query('api::message.message').findMany({ where: { documentId: saved.data.documentId } });
+      assert.ok(savedRows.every(row => row.type_service === value));
+      assert.ok(messages.at(-1).text.includes('Service: ' + value));
+      assert.ok(messages.at(-1).html.includes('Service: ' + value));
+    }
     r = await fetch('http://127.0.0.1:13391/api/messages');
     assert.ok(r.status >= 400, 'public read must not expose any data');
-    console.log('Strapi integration OK: strict acceptance, server proof, correct private data and PDF, exactly two mocked emails.');
+    console.log('Strapi integration OK: strict acceptance, server proof, correct private data and PDF, service validation and mocked emails.');
   } finally {
     if (app) await app.destroy();
     for (const suffix of ['', '-wal', '-shm']) fs.rmSync(database + suffix, { force: true });

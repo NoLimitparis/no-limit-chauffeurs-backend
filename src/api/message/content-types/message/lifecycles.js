@@ -55,6 +55,7 @@ function details(result) {
     ['Arrival location', result.lieu_arrivee],
     ['Train / flight', result.numero_train_vol],
     ['Passengers', result.nombre_passagers],
+    ['Service', result.type_service],
     ['Vehicle', result.modele_vehicule],
     ['Additional details', result.details],
     ['Terms version', result.cgvVersion],
