@@ -635,12 +635,20 @@ export interface ApiMessageMessage extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    cgvAccepted: Schema.Attribute.Boolean & Schema.Attribute.Private;
+    cgvAcceptedAt: Schema.Attribute.DateTime & Schema.Attribute.Private;
+    cgvIp: Schema.Attribute.String & Schema.Attribute.Private;
+    cgvLanguage: Schema.Attribute.String & Schema.Attribute.Private;
+    cgvSha256: Schema.Attribute.String & Schema.Attribute.Private;
+    cgvVersion: Schema.Attribute.String & Schema.Attribute.Private;
+    confirmationEmailSentAt: Schema.Attribute.DateTime & Schema.Attribute.Private;
+    confirmationEmailStatus: Schema.Attribute.String & Schema.Attribute.Private;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     date_depart: Schema.Attribute.Date & Schema.Attribute.Required;
     details: Schema.Attribute.Text;
-    email: Schema.Attribute.String & Schema.Attribute.Required;
+    email: Schema.Attribute.Email & Schema.Attribute.Required;
     lieu_arrivee: Schema.Attribute.String & Schema.Attribute.Required;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
