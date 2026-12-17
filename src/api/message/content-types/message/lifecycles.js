@@ -46,21 +46,30 @@ function customerHtml(text) {
 </html>`;
 }
 
+function pickupTime(value) {
+  // Strapi stores times as HH:mm:ss.SSS; show HH:mm.
+  return typeof value === 'string' && value.length >= 5 ? value.slice(0, 5) : value;
+}
+
+// Same order as the booking form.
 function details(result) {
   return [
     ['Full name', result.prenom],
-    ['Email', result.email],
     ['Phone', result.telephone],
-    ['Pick-up date', result.date_depart],
-    ['Arrival location', result.lieu_arrivee],
-    ['Train / flight', result.numero_train_vol],
-    ['Passengers', result.nombre_passagers],
+    ['Email', result.email],
     ['Service', result.type_service],
+    ['Pick-up date', result.date_depart],
+    ['Pick-up time', pickupTime(result.heure_prise_en_charge)],
+    ['Pick-up location', result.lieu_arrivee],
+    ['Destination', result.lieu_destination],
+    ['Flight / train number', result.numero_train_vol],
+    ['Passengers', result.nombre_passagers],
+    ['Luggage', result.nombre_bagages],
     ['Vehicle', result.modele_vehicule],
     ['Additional details', result.details],
     ['Terms version', result.cgvVersion],
     ['Accepted on (UTC)', result.cgvAcceptedAt],
-  ].map(([label, value]) => `${label}: ${value ?? 'Not specified'}`).join('\n');
+  ].map(([label, value]) => `${label}: ${value === '' || value == null ? 'Not specified' : value}`).join('\n');
 }
 
 function transport() {
@@ -98,7 +107,7 @@ module.exports = {
     if (result.cgvAccepted !== true || result.cgvVersion !== version.version ||
         result.cgvSha256 !== version.sha256 || !result.cgvAcceptedAt || !result.email) return;
 
-    const customerText = `Dear ${result.prenom},\n\nThank you for your request. We have received the following information:\n\n${summary}\n\nAttached are the General Terms and Conditions of Sale you accepted (V3, final edition, effective 9 December 2026, including both annexes; original French document and English translation). This acknowledgement is not a confirmed booking: your booking becomes binding upon our written confirmation and receipt of the required payment. Our team will contact you shortly.\n\nNo Limit Chauffeur\ncontact@nls.cab\n+33 6 68 36 54 18`;
+    const customerText = `Dear ${result.prenom},\n\nThank you for your request. We have received the following information:\n\n${summary}\n\nAttached are the General Terms and Conditions of Sale you accepted (Version 3 of 9 December 2026, updated on 16 December 2026; original French document and English translation). This acknowledgement is not a confirmed booking: your booking becomes binding upon our written confirmation and receipt of the required payment. Our team will contact you shortly.\n\nNo Limit Chauffeur\ncontact@nls.cab\n+33 6 68 36 54 18`;
     let status = 'failed';
     let sentAt = null;
     try {

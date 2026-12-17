@@ -27,9 +27,17 @@
       "type": "date",
       "required": true
     },
+    "heure_prise_en_charge": {
+      "type": "time",
+      "required": false
+    },
     "lieu_arrivee": {
       "type": "string",
       "required": true
+    },
+    "lieu_destination": {
+      "type": "string",
+      "required": false
     },
     "numero_train_vol": {
       "type": "string",
@@ -38,6 +46,12 @@
     "nombre_passagers": {
       "type": "integer",
       "required": true
+    },
+    "nombre_bagages": {
+      "type": "integer",
+      "required": false,
+      "min": 0,
+      "max": 30
     },
     "type_service": {
       "type": "enumeration",
