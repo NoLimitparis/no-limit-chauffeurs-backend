@@ -93,6 +93,7 @@ function contentFor(vehicle) {
   const name = NAMES[entry.data.slug];
   return {
     ...entry.data,
+    nom_affiche: name,
     ideal_pour: entry.data.ideal_pour.map(item),
     equipements: entry.data.equipements.map(item),
     meta_title: `${name} with Chauffeur in Paris | No Limit Chauffeur`,

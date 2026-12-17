@@ -45,6 +45,7 @@ const UID = 'api::vehicle.vehicle';
     assert.equal(by('mercedes-maybach').equipements.length, 5);
     assert.equal(by('range-rover').ideal_pour[1].texte, 'Ski resorts in the Alps');
     assert.equal(by('mercedes-sprinter').grille_tarifaire, null);
+    assert.equal(by('mercedes-sprinter').nom_affiche, 'Mercedes-Benz Sprinter');
     assert.match(by('mercedes-maybach').meta_title, /Mercedes-Maybach S-Class with Chauffeur in Paris/);
     assert.ok(!published.find((v) => v.modele_vehicule === 'Model X').slug, 'unknown vehicles are left untouched');
 
