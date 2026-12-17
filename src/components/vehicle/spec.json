@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_vehicle_specs",
+  "info": {
+    "displayName": "spec",
+    "description": "A technical characteristic: label and value (e.g. Engine: Hybrid)",
+    "icon": "cog"
+  },
+  "options": {},
+  "attributes": {
+    "libelle": {
+      "type": "string",
+      "required": true
+    },
+    "valeur": {
+      "type": "string",
+      "required": true
+    }
+  }
+}
