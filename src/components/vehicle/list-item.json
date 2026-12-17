@@ -1,0 +1,15 @@
+{
+  "collectionName": "components_vehicle_list_items",
+  "info": {
+    "displayName": "list item",
+    "description": "One line of a list (Ideal for, On board equipment)",
+    "icon": "bulletList"
+  },
+  "options": {},
+  "attributes": {
+    "texte": {
+      "type": "string",
+      "required": true
+    }
+  }
+}
