@@ -29,8 +29,9 @@ const { createStrapi } = require('@strapi/strapi');
     await app.start();
     const payload = {
       prenom: 'Test Customer', telephone: '+33123456789', email: 'customer@example.invalid',
-      date_depart: '2027-01-02', lieu_arrivee: 'Paris', numero_train_vol: 'TEST',
-      nombre_passagers: 2, type_service: 'Airport transfer', modele_vehicule: 'Saloon', details: 'Test only <script> & "quote"',
+      date_depart: '2027-01-02', heure_prise_en_charge: '14:30', lieu_arrivee: 'CDG Terminal 2E',
+      lieu_destination: 'Four Seasons George V, Paris', numero_train_vol: 'AF007',
+      nombre_passagers: 2, nombre_bagages: 3, type_service: 'Airport transfer', modele_vehicule: 'Saloon', details: 'Test only <script> & "quote"',
     };
     const send = async (data) => fetch('http://127.0.0.1:13391/api/messages', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '198.51.100.1, 203.0.113.123' },
@@ -44,6 +45,13 @@ const { createStrapi } = require('@strapi/strapi');
     for (const invalidService of ['Limousine service', '', null, ['Airport transfer']]) {
       r = await send({ ...payload, type_service: invalidService, cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256 });
       assert.equal(r.status, 400, await r.text());
+    }
+    assert.equal(messages.length, 0);
+    const ok = { cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256 };
+    for (const invalid of [{ heure_prise_en_charge: '' }, { heure_prise_en_charge: '25:00' }, { heure_prise_en_charge: null },
+      { numero_train_vol: '' }, { numero_train_vol: '   ' }, { lieu_destination: '' }, { nombre_bagages: -1 }, { nombre_bagages: 'two' }]) {
+      r = await send({ ...payload, ...ok, ...invalid });
+      assert.equal(r.status, 400, JSON.stringify(invalid) + ' ' + await r.text());
     }
     assert.equal(messages.length, 0);
     r = await send({ ...payload, cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256, cgvIp: '203.0.113.222', cgvAcceptedAt: '2020-01-01T00:00:00Z' });
@@ -73,6 +81,15 @@ const { createStrapi } = require('@strapi/strapi');
     assert.match(messages[1].text, /Service: Airport transfer/);
     assert.match(messages[1].html, /Service: Airport transfer/);
     assert.match(messages[1].text, /not a confirmed booking/);
+    for (const line of ['Pick-up time: 14:30', 'Pick-up location: CDG Terminal 2E', 'Destination: Four Seasons George V, Paris',
+      'Flight / train number: AF007', 'Luggage: 3']) {
+      assert.ok(messages[0].text.includes(line), 'staff email: ' + line);
+      assert.ok(messages[1].text.includes(line), 'customer email: ' + line);
+    }
+    const order = ['Full name', 'Phone', 'Email', 'Service', 'Pick-up date', 'Pick-up time', 'Pick-up location',
+      'Destination', 'Flight / train number', 'Passengers', 'Luggage', 'Vehicle', 'Additional details'];
+    const positions = order.map((label) => messages[0].text.indexOf(label + ':'));
+    assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'fields follow the form order');
     assert.ok(!messages[0].html, 'staff notification is unchanged');
     assert.match(messages[1].html, /src="cid:no-limit-booking-logo@nls.cab"/);
     assert.match(messages[1].html, /Test only &lt;script&gt; &amp; &quot;quote&quot;/);
@@ -106,13 +123,14 @@ const { createStrapi } = require('@strapi/strapi');
     assert.equal(r.status, 201, await r.text());
     assert.match(messages[5].text, /Service: Not specified/);
     for (const value of ['Hourly chauffeur service', 'Private chauffeur', 'Wedding chauffeur']) {
-      r = await send({ ...payload, type_service: value, cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256 });
+      r = await send({ ...payload, numero_train_vol: '', lieu_destination: '', type_service: value, cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256 });
       const saved = await r.json();
       assert.equal(r.status, 201, JSON.stringify(saved));
       const savedRows = await app.db.query('api::message.message').findMany({ where: { documentId: saved.data.documentId } });
       assert.ok(savedRows.every(row => row.type_service === value));
       assert.ok(messages.at(-1).text.includes('Service: ' + value));
       assert.ok(messages.at(-1).html.includes('Service: ' + value));
+      assert.ok(messages.at(-1).text.includes('Flight / train number: Not specified'));
     }
     r = await fetch('http://127.0.0.1:13391/api/messages');
     assert.ok(r.status >= 400, 'public read must not expose any data');
