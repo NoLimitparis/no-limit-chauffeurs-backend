@@ -102,6 +102,22 @@
       },
       "targetField": "nom_pays",
       "required": true
+    },
+    "pays_lieu": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "pays_genitif": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
     }
   }
 }
