@@ -20,7 +20,7 @@ test('proof uses server time and IP, not user-provided evidence', () => {
 });
 
 test('previous revision is archived and cannot be accepted as the current PDF', () => {
-  for (const id of ['V3-2026-12-09', 'V3-2026-12-09-r1', 'V3-2026-12-09-r2']) {
+  for (const id of ['V3-2026-12-09', 'V3-2026-12-09-r1', 'V3-2026-12-09-r2', 'V3-2026-12-16', 'V3-2026-12-17']) {
     const dir = require('node:path').join(__dirname, '../src/legal/archive', id);
     const prior = require(dir + '/cgv-version.json');
     const oldPdf = require('node:fs').readFileSync(require('node:path').join(dir, prior.filename));
