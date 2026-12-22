@@ -107,6 +107,7 @@ const { createStrapi } = require('@strapi/strapi');
     assert.equal(createHash('sha256').update(messages[1].attachments.find(a => a.filename === version.originalFilename).content).digest('hex'), version.originalSha256);
     assert.equal(messages[1].attachments.filter(a => a.contentType === 'application/pdf').length, 2);
     assert.match(messages[1].text, /original French document and English translation/);
+    assert.match(messages[1].text, /updated on 17 December 2026/);
     r = await send({ ...payload, email: 'not-an-email', cgvAccepted: true, cgvVersion: version.version, cgvSha256: version.sha256 });
     assert.equal(r.status, 400, await r.text());
     assert.equal(messages.length, 2);
@@ -132,6 +133,18 @@ const { createStrapi } = require('@strapi/strapi');
       assert.ok(messages.at(-1).html.includes('Service: ' + value));
       assert.ok(messages.at(-1).text.includes('Flight / train number: Not specified'));
     }
+    // The receipt follows the site language; an unknown language falls back to English.
+    r = await send({ ...payload, ...ok, locale: 'fr' });
+    assert.equal(r.status, 201, await r.text());
+    assert.equal(messages.at(-1).subject, 'Votre demande de réservation - No Limit Chauffeur');
+    assert.match(messages.at(-1).text, /Bonjour Test Customer/);
+    assert.match(messages.at(-1).text, /mise à jour le 17 décembre 2026/);
+    assert.match(messages.at(-1).html, /<html lang="fr">/);
+    assert.match(messages.at(-2).text, /Website language: fr/);
+    r = await send({ ...payload, ...ok, locale: '<b>xx</b>' });
+    assert.equal(r.status, 201, await r.text());
+    assert.match(messages.at(-1).text, /Dear Test Customer/);
+    assert.match(messages.at(-2).text, /Website language: Not specified/);
     r = await fetch('http://127.0.0.1:13391/api/messages');
     assert.ok(r.status >= 400, 'public read must not expose any data');
     console.log('Strapi integration OK: strict acceptance, server proof, correct private data and PDF, service validation and mocked emails.');

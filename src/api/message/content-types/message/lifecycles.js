@@ -4,6 +4,7 @@ const nodemailer = require('nodemailer');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { pdf, originalPdf, version } = require('../../../../legal/cgv');
+const { customerReceipt } = require('../../emails/customer-receipt');
 
 const uid = 'api::message.message';
 const logoCid = 'no-limit-booking-logo@nls.cab';
@@ -17,12 +18,12 @@ function escapeHtml(text) {
   })[char]);
 }
 
-function customerHtml(text) {
+function customerHtml(text, language) {
   const paragraphs = escapeHtml(text).split('\n\n')
     .map((paragraph) => '<p style="margin:0 0 16px;">' + paragraph.replace(/\n/g, '<br>') + '</p>')
     .join('');
   return `<!doctype html>
-<html lang="en">
+<html lang="${language}">
 <body style="margin:0;padding:0;background:#f4f4f4;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f4;">
     <tr>
@@ -67,6 +68,7 @@ function details(result) {
     ['Luggage', result.nombre_bagages],
     ['Vehicle', result.modele_vehicule],
     ['Additional details', result.details],
+    ['Website language', result.langue],
     ['Terms version', result.cgvVersion],
     ['Accepted on (UTC)', result.cgvAcceptedAt],
   ].map(([label, value]) => `${label}: ${value === '' || value == null ? 'Not specified' : value}`).join('\n');
@@ -107,7 +109,7 @@ module.exports = {
     if (result.cgvAccepted !== true || result.cgvVersion !== version.version ||
         result.cgvSha256 !== version.sha256 || !result.cgvAcceptedAt || !result.email) return;
 
-    const customerText = `Dear ${result.prenom},\n\nThank you for your request. We have received the following information:\n\n${summary}\n\nAttached are the General Terms and Conditions of Sale you accepted (Version 3 of 9 December 2026, updated on 16 December 2026; original French document and English translation). This acknowledgement is not a confirmed booking: your booking becomes binding upon our written confirmation and receipt of the required payment. Our team will contact you shortly.\n\nNo Limit Chauffeur\ncontact@nls.cab\n+33 6 68 36 54 18`;
+    const receipt = customerReceipt(result);
     let status = 'failed';
     let sentAt = null;
     try {
@@ -115,9 +117,9 @@ module.exports = {
         from: process.env.SMTP_USER,
         to: { address: result.email, name: result.prenom },
         replyTo: 'contact@nls.cab',
-        subject: 'Your booking request - No Limit Chauffeur',
-        text: customerText,
-        html: customerHtml(customerText),
+        subject: receipt.subject,
+        text: receipt.text,
+        html: customerHtml(receipt.text, receipt.language),
         attachments: [
           { filename: version.filename, content: pdf, contentType: 'application/pdf' },
           { filename: version.originalFilename, content: originalPdf, contentType: 'application/pdf' },

@@ -2,6 +2,7 @@
 
 const { createCoreController } = require('@strapi/strapi').factories;
 const { acceptanceProof } = require('../../../legal/cgv');
+const { receiptLanguage } = require('../emails/customer-receipt');
 
 const uid = 'api::message.message';
 const fields = [
@@ -63,6 +64,8 @@ module.exports = createCoreController(uid, ({ strapi }) => ({
     // Never pass client-supplied evidence fields (or arbitrary model fields) to Strapi.
     const booking = Object.fromEntries(fields.filter((key) => Object.hasOwn(input, key))
       .map((key) => [key, input[key]]));
+    // Site language, for the acknowledgement e-mail. An unknown one never blocks a booking.
+    if (receiptLanguage(input.locale)) booking.langue = input.locale;
     await this.validateInput(booking, ctx);
     const sanitized = await this.sanitizeInput(booking, ctx);
     // Draft validation alone in Strapi 5 may not reject an invalid email or
