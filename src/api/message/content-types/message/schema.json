@@ -71,6 +71,11 @@
       "type": "text",
       "required": false
     },
+    "langue": {
+      "type": "string",
+      "required": false,
+      "maxLength": 10
+    },
     "cgvAccepted": {
       "type": "boolean",
       "private": true
