@@ -394,5 +394,38 @@
       "Private chauffeur": "Özel şoför",
       "Wedding chauffeur": "Şoförlü gelin arabası"
     }
+  },
+  "ar": {
+    "dateLocale": "ar-u-nu-latn",
+    "subject": "طلب الحجز الخاص بكم - No Limit Chauffeur",
+    "greeting": "مرحبًا {name}،",
+    "intro": "شكرًا لكم على طلبكم. وقد استلمنا المعلومات التالية:",
+    "terms": "تجدون مرفقًا الشروط العامة للبيع التي وافقتم عليها (النسخة 3، بتحديث {date}؛ النص الفرنسي الأصلي وترجمته الإنجليزية).",
+    "notice": "هذا الإشعار ليس تأكيدًا للحجز: يصبح حجزكم ملزمًا عند صدور تأكيدنا الخطي واستلام الدفعة المطلوبة. وسيتواصل معكم فريقنا قريبًا.",
+    "notSpecified": "غير محدد",
+    "separator": ": ",
+    "labels": {
+      "prenom": "الاسم الكامل",
+      "telephone": "رقم الهاتف",
+      "email": "البريد الإلكتروني",
+      "type_service": "نوع الخدمة",
+      "date_depart": "تاريخ الانطلاق",
+      "heure_prise_en_charge": "وقت الانطلاق",
+      "lieu_arrivee": "مكان الانطلاق",
+      "lieu_destination": "الوجهة",
+      "numero_train_vol": "رقم الرحلة الجوية أو القطار",
+      "nombre_passagers": "عدد الركاب",
+      "nombre_bagages": "عدد الحقائب",
+      "modele_vehicule": "فئة السيارة",
+      "details": "تفاصيل إضافية",
+      "cgvVersion": "نسخة الشروط",
+      "cgvAcceptedAt": "تاريخ الموافقة (UTC)"
+    },
+    "services": {
+      "Airport transfer": "توصيل من المطار أو محطة القطار",
+      "Hourly chauffeur service": "سيارة مع سائق بالساعة",
+      "Private chauffeur": "سائق خاص",
+      "Wedding chauffeur": "سيارة زفاف مع سائق"
+    }
   }
 }
